@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Localhost AppHub</title>
+    <style>
+        :root {
+            /* Light theme — National Park poster parchment & pine */
+            --bg: #f4efe6;
+            --surface: #fbf8f3;
+            --surface-alt: #ebe3d5;
+            --border: #d4c7b4;
+            --text: #223026;
+            --muted: #5c685d;
+            --accent: #2f5d50;
+            /* Deep pine green */
+            --accent-hover: #24493f;
+            --danger: #b4533c;
+            /* Canyon terracotta */
+            --danger-soft: rgba(180, 83, 60, 0.12);
+            --ok: #2e6b4f;
+            --ok-soft: rgba(46, 107, 79, 0.14);
+            --off-soft: rgba(92, 104, 93, 0.14);
+            --shadow: 0 1px 2px rgba(34, 48, 38, 0.06);
+        }
+
+        [data-theme="dark"] {
+            /* Dark theme — Deep fjord & slate */
+            --bg: #070d10;
+            --surface: #112026;
+            --surface-alt: #1c3239;
+            --border: #2a4956;
+            --text: #dce3e8;
+            --muted: #98aeb9;
+            --accent: #529ab1;
+            /* Glacier blue */
+            --accent-hover: #3e7a93;
+            --danger: #d47a61;
+            /* Warm rust (kept distinct from blue accents) */
+            --danger-soft: rgba(212, 122, 97, 0.16);
+            --ok: #6bc4d9;
+            --ok-soft: rgba(82, 154, 177, 0.2);
+            --off-soft: rgba(192, 200, 207, 0.14);
+            --shadow: 0 2px 4px rgba(0, 0, 0, 0.45);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background: var(--bg);
+            color: var(--text);
+            padding: 1.1rem 1.25rem 2rem;
+            max-width: 1080px;
+            margin: 0 auto;
+            transition: background 0.2s ease, color 0.2s ease;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            margin-bottom: 1.15rem;
+            padding-bottom: 0.75rem;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            display: flex;
+            flex-direction: column;
+            gap: 0.15rem;
+        }
+
+        h1 {
+            font-size: 1.25rem;
+            font-weight: 700;
+            letter-spacing: -0.01em;
+        }
+
+        .subtitle {
+            font-size: 0.78rem;
+            color: var(--muted);
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.45rem;
+            flex-wrap: wrap;
+        }
+
+        h2 {
+            font-size: 0.76rem;
+            font-weight: 700;
+            color: var(--muted);
+            margin: 1.15rem 0 0.55rem;
+            text-transform: uppercase;
+            letter-spacing: 0.08em;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.35rem;
+            padding: 0.34rem 0.68rem;
+            border-radius: 6px;
+            border: 1px solid transparent;
+            cursor: pointer;
+            font-size: 0.78rem;
+            font-weight: 600;
+            text-decoration: none;
+            transition: background 0.15s ease, border-color 0.15s ease, opacity 0.15s ease;
+            white-space: nowrap;
+            line-height: 1.2;
+        }
+
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: wait;
+        }
+
+        .btn-primary {
+            background: var(--accent);
+            color: #fbf8f3;
+        }
+
+        [data-theme="dark"] .btn-primary {
+            color: #141c17;
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: var(--accent-hover);
+        }
+
+        .btn-danger {
+            background: var(--danger-soft);
+            color: var(--danger);
+            border-color: rgba(180, 83, 60, 0.25);
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: var(--danger);
+            color: #fbf8f3;
+        }
+
+        .btn-ghost {
+            background: var(--surface);
+            color: var(--text);
+            border-color: var(--border);
+        }
+
+        .btn-ghost:hover:not(:disabled) {
+            background: var(--surface-alt);
+        }
+
+        .btn-icon {
+            padding: 0.34rem 0.55rem;
+            font-size: 0.9rem;
+        }
+
+        /* Compact responsive grid */
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(245px, 1fr));
+            gap: 0.65rem;
+        }
+
+        .card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            padding: 0.75rem 0.85rem;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            gap: 0.55rem;
+            box-shadow: var(--shadow);
+        }
+
+        .card-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 0.45rem;
+        }
+
+        .app-name {
+            font-size: 0.94rem;
+            font-weight: 700;
+            line-height: 1.2;
+        }
+
+        .app-desc {
+            font-size: 0.76rem;
+            color: var(--muted);
+            margin-top: 0.2rem;
+            line-height: 1.3;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            font-size: 0.66rem;
+            padding: 0.16rem 0.45rem;
+            border-radius: 999px;
+            font-weight: 700;
+            letter-spacing: 0.03em;
+            white-space: nowrap;
+        }
+
+        .badge-on {
+            background: var(--ok-soft);
+            color: var(--ok);
+        }
+
+        .badge-off {
+            background: var(--off-soft);
+            color: var(--muted);
+        }
+
+        .dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: currentColor;
+        }
+
+        .badge-on .dot {
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        .meta {
+            font-size: 0.72rem;
+            color: var(--muted);
+            display: flex;
+            gap: 0.55rem;
+            flex-wrap: wrap;
+        }
+
+        .meta span {
+            background: var(--surface-alt);
+            padding: 0.1rem 0.4rem;
+            border-radius: 4px;
+        }
+
+        .actions {
+            display: flex;
+            gap: 0.4rem;
+            align-items: center;
+            margin-top: 0.1rem;
+        }
+
+        /* Compact table for other ports */
+        .table-wrap {
+            overflow-x: auto;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            background: var(--surface);
+            box-shadow: var(--shadow);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th,
+        td {
+            text-align: left;
+            padding: 0.45rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+            font-size: 0.8rem;
+        }
+
+        th {
+            color: var(--muted);
+            font-weight: 600;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            background: var(--surface-alt);
+        }
+
+        tr:last-child td {
+            border-bottom: none;
+        }
+
+        .empty {
+            color: var(--muted);
+            font-size: 0.82rem;
+            font-style: italic;
+            padding: 0.4rem 0;
+        }
+
+        /* Inline loading spinner */
+        .spinner {
+            width: 12px;
+            height: 12px;
+            border: 2px solid currentColor;
+            border-right-color: transparent;
+            border-radius: 50%;
+            display: inline-block;
+            animation: spin 0.65s linear infinite;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1;
+            }
+
+            50% {
+                opacity: 0.4;
+            }
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 0.85rem;
+            }
+
+            .grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <header>
+        <div class="brand">
+            <h1>Localhost AppHub</h1>
+            <div class="subtitle" id="subtitle">Checking services...</div>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-ghost" id="statusBtn" onclick="manualCheckStatus()">Check Status</button>
+            <button class="btn btn-primary" id="scanBtn" onclick="rescan()">↻ Rescan</button>
+            <button class="btn btn-ghost btn-icon" id="themeBtn" onclick="toggleTheme()"
+                title="Toggle Light / Dark Theme" aria-label="Toggle Theme">☾</button>
+        </div>
+    </header>
+
+    <h2>My Apps</h2>
+    <div class="grid" id="appsGrid"></div>
+
+    <h2>Other Active Localhost Ports</h2>
+    <div id="portsContainer"></div>
+
+    <script>
+        // Track buttons currently running an action: { appId: "start" | "stop" }
+        const pendingApps = new Map();
+
+        // --- Theme handling ---
+        function applyTheme(theme) {
+            document.documentElement.setAttribute("data-theme", theme);
+            const btn = document.getElementById("themeBtn");
+            btn.textContent = theme === "dark" ? "☀" : "☾";
+            btn.title = theme === "dark" ? "Switch to Light Theme" : "Switch to Dark Theme";
+        }
+
+        function toggleTheme() {
+            const current = document.documentElement.getAttribute("data-theme") || "light";
+            const next = current === "dark" ? "light" : "dark";
+            localStorage.setItem("apphub-theme", next);
+            applyTheme(next);
+        }
+
+        (function initTheme() {
+            const saved = localStorage.getItem("apphub-theme");
+            if (saved) {
+                applyTheme(saved);
+            } else {
+                const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+                applyTheme(prefersDark ? "dark" : "light");
+            }
+        })();
+
+        // --- Data & rendering ---
+        async function loadStatus() {
+            const res = await fetch("/api/status");
+            const data = await res.json();
+            const onlineCount = data.registered.filter(a => a.online).length;
+            document.getElementById("subtitle").textContent =
+                `${onlineCount} / ${data.registered.length} apps online · ${data.unregistered.length} other ports`;
+
+            const grid = document.getElementById("appsGrid");
+            if (!data.registered.length) {
+                grid.innerHTML = `<div class="empty">No controller.sh files found. Click Rescan after adding one.</div>`;
+            } else {
+                grid.innerHTML = data.registered.map(app => {
+                    const pending = pendingApps.get(app.id);
+                    const timeoutLabel = app.idle_timeout > 0 ? `${Math.round(app.idle_timeout / 60)}m idle` : "";
+
+                    let actionsHtml = "";
+                    if (pending === "start") {
+                        actionsHtml = `<button class="btn btn-primary" disabled><span class="spinner"></span> Starting...</button>`;
+                    } else if (pending === "stop") {
+                        actionsHtml = `<button class="btn btn-danger" disabled><span class="spinner"></span> Stopping...</button>`;
+                    } else if (app.online) {
+                        actionsHtml = `
+              <a class="btn btn-primary" href="${app.url}" target="_blank" onclick="touchApp('${app.id}')">Open ↗</a>
+              <button class="btn btn-danger" onclick="appAction('${app.id}', 'stop')">Stop</button>
+            `;
+                    } else {
+                        actionsHtml = `<button class="btn btn-primary" onclick="appAction('${app.id}', 'start')">Start</button>`;
+                    }
+
+                    return `
+            <div class="card">
+              <div>
+                <div class="card-top">
+                  <div class="app-name">${app.name}</div>
+                  <span class="badge ${app.online ? "badge-on" : "badge-off"}">
+                    <span class="dot"></span>${app.online ? "ONLINE" : "STOPPED"}
+                  </span>
+                </div>
+                <div class="app-desc">${app.description || app.dir}</div>
+              </div>
+              <div class="meta">
+                <span>${app.category}</span>
+                ${app.port ? `<span>:${app.port}</span>` : `<span>no @port</span>`}
+                ${timeoutLabel ? `<span>${timeoutLabel}</span>` : ""}
+              </div>
+              <div class="actions">${actionsHtml}</div>
+            </div>
+          `;
+                }).join("");
+            }
+
+            const portsDiv = document.getElementById("portsContainer");
+            if (!data.unregistered.length) {
+                portsDiv.innerHTML = `<div class="empty">No other localhost ports currently listening.</div>`;
+            } else {
+                portsDiv.innerHTML = `
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>Port</th><th>Process</th><th>PID</th><th>Action</th></tr>
+              </thead>
+              <tbody>
+                ${data.unregistered.map(p => `
+                  <tr>
+                    <td><strong>:${p.port}</strong></td>
+                    <td>${p.process}</td>
+                    <td>${p.pid}</td>
+                    <td><a class="btn btn-ghost" href="${p.url}" target="_blank">Open ↗</a></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+        `;
+            }
+        }
+
+        async function manualCheckStatus() {
+            const btn = document.getElementById("statusBtn");
+            const original = btn.textContent;
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner"></span> Checking...`;
+            try {
+                await loadStatus();
+            } finally {
+                btn.disabled = false;
+                btn.textContent = original;
+            }
+        }
+
+        async function rescan() {
+            const btn = document.getElementById("scanBtn");
+            btn.disabled = true;
+            btn.innerHTML = `<span class="spinner"></span> Scanning...`;
+            try {
+                await fetch("/api/scan", {method: "POST"});
+                await loadStatus();
+            } finally {
+                btn.disabled = false;
+                btn.textContent = "↻ Rescan";
+            }
+        }
+
+        async function appAction(id, action) {
+            pendingApps.set(id, action);
+            loadStatus(); // Immediately show spinner on the clicked card
+            try {
+                await fetch(`/api/apps/${id}/${action}`, {method: "POST"});
+            } finally {
+                pendingApps.delete(id);
+                await loadStatus();
+            }
+        }
+
+        function touchApp(id) {
+            fetch(`/api/apps/${id}/touch`, {method: "POST"});
+        }
+
+        loadStatus();
+        setInterval(loadStatus, 10000);
+    </script>
+</body>
+
+</html>
